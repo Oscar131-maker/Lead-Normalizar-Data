@@ -1,8 +1,10 @@
 import logging
+import os
 import time
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app import models  # noqa: F401 - ensures models are registered on Base
 from app.config import settings
@@ -68,6 +70,8 @@ def health():
     return {"status": "ok", "env": settings.ENV}
 
 
-@app.get("/")
-def root():
-    return {"service": "data-normalizer-api", "status": "running"}
+# Serve the built React SPA from the same container when the dist exists.
+# API routes and /health are registered before this mount, so they take precedence.
+dist_dir = "/app/dist"
+if os.path.isdir(dist_dir):
+    app.mount("/", StaticFiles(directory=dist_dir, html=True), name="static")
