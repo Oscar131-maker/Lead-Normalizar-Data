@@ -16,6 +16,14 @@ npm-debug.log*
 .env
 .env.local
 
+# Agent / IDE metadata
+.agents/
+.claude/
+skills-lock.json
+
+# Source asset already mirrored in the app
+/favicon.ico
+
 # Editors / OS
 .vscode/
 .idea/
