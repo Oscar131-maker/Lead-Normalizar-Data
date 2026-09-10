@@ -15,7 +15,7 @@ function normalizeUrl(url) {
   return `https://${url}`;
 }
 
-function DataCell({ value }) {
+function DataCell({ value, onCopied }) {
   const str = String(value ?? "");
   const isEmail = EMAIL_REGEX.test(str);
   const isUrl = !isEmail && URL_REGEX.test(str);
@@ -182,7 +182,7 @@ export default function DataTable({ meta, rows, onCopied, onRowCopied }) {
                   </div>
                   {row
                     ? columns.map((column) => (
-                        <DataCell key={column} value={row.data[column]} />
+                        <DataCell key={column} value={row.data[column]} onCopied={onCopied} />
                       ))
                     : (
                         <div className="data-table__cell data-table__cell--loading">Cargando…</div>
