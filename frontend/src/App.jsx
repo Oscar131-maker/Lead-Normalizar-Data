@@ -188,10 +188,11 @@ export default function App() {
     }
   }
 
-  function showToast(text) {
+  function showToast({ message, preview }) {
     clearTimeout(toastTimeoutRef.current);
-    const preview = text.split("\n").slice(0, 4).join("\n");
-    setToast({ message: "Fila copiada", preview });
+    const trimmed =
+      typeof preview === "string" ? preview.split("\n").slice(0, 4).join("\n") : String(preview);
+    setToast({ message, preview: trimmed });
     toastTimeoutRef.current = setTimeout(() => setToast(null), 2200);
   }
 

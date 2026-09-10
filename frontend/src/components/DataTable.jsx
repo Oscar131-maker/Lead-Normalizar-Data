@@ -34,7 +34,9 @@ function DataCell({ value }) {
           className="data-table__cell-action"
           onClick={(e) => {
             e.stopPropagation();
-            navigator.clipboard.writeText(str);
+            navigator.clipboard.writeText(str).then(() =>
+              onCopied?.({ message: "Correo copiado", preview: str })
+            );
           }}
           title="Copiar correo"
         >
@@ -106,7 +108,7 @@ export default function DataTable({ meta, rows, onCopied, onRowCopied }) {
       // active state below still confirms the click registered.
     }
     onRowCopied?.(index, true);
-    onCopied?.(text);
+    onCopied?.({ message: "Fila copiada", preview: text });
   }
 
   const visibleRows = [];
