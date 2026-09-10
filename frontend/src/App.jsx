@@ -108,12 +108,12 @@ export default function App() {
   // Optimistic UI update + persisted write, so the "already copied"
   // highlight survives reloads/revisits (it lives in the DB, not just
   // in this component's state).
-  function handleRowCopied(rowIndex) {
+  function handleRowCopied(rowIndex, copied = true) {
     setActiveRows((prev) =>
-      prev.map((row) => (row.index === rowIndex ? { ...row, copied: true } : row))
+      prev.map((row) => (row.index === rowIndex ? { ...row, copied } : row))
     );
     if (activeId) {
-      markRowCopied(activeId, rowIndex, true).catch((err) => setListError(err.message));
+      markRowCopied(activeId, rowIndex, copied).catch((err) => setListError(err.message));
     }
   }
 

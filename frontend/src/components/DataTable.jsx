@@ -7,6 +7,80 @@ const ROW_HEIGHT = 40;
 const INDEX_COL_WIDTH = 56;
 const DATA_COL_WIDTH = 200;
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const URL_REGEX = /^(https?:\/\/)?(www\.)?([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}(\/\S*)?$/;
+
+function normalizeUrl(url) {
+  if (/^https?:\/\//i.test(url)) return url;
+  return `https://${url}`;
+}
+
+function DataCell({ value }) {
+  const str = String(value ?? "");
+  const isEmail = EMAIL_REGEX.test(str);
+  const isUrl = !isEmail && URL_REGEX.test(str);
+
+  if (isEmail) {
+    return (
+      <div className="data-table__cell data-table__cell--email" title={str}>
+        <input
+          className="data-table__cell-input"
+          type="text"
+          readOnly
+          value={str}
+          onClick={(e) => e.stopPropagation()}
+        />
+        <button
+          className="data-table__cell-action"
+          onClick={(e) => {
+            e.stopPropagation();
+            navigator.clipboard.writeText(str);
+          }}
+          title="Copiar correo"
+        >
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+            <rect x="5" y="5" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.4"/>
+            <path d="M3 11V4a1 1 0 0 1 1-1h7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+          </svg>
+        </button>
+      </div>
+    );
+  }
+
+  if (isUrl) {
+    return (
+      <div className="data-table__cell data-table__cell--url" title={str}>
+        <input
+          className="data-table__cell-input"
+          type="text"
+          readOnly
+          value={str}
+          onClick={(e) => e.stopPropagation()}
+        />
+        <button
+          className="data-table__cell-action"
+          onClick={(e) => {
+            e.stopPropagation();
+            window.open(normalizeUrl(str), "_blank", "noopener,noreferrer");
+          }}
+          title="Abrir enlace"
+        >
+          <svg width="12" height="12" viewBox="0 0 16 16" fill="none">
+            <path d="M6 4h6v6" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round"/>
+            <path d="M12 4L4 12" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round"/>
+          </svg>
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="data-table__cell" title={str}>
+      {str}
+    </div>
+  );
+}
+
 export default function DataTable({ meta, rows, onCopied, onRowCopied }) {
   const { columns, title, num_rows, num_cols, original_filename } = meta;
 
@@ -31,7 +105,7 @@ export default function DataTable({ meta, rows, onCopied, onRowCopied }) {
       // Clipboard API can fail in insecure contexts; the persistent
       // active state below still confirms the click registered.
     }
-    onRowCopied?.(index);
+    onRowCopied?.(index, true);
     onCopied?.(text);
   }
 
@@ -72,24 +146,41 @@ export default function DataTable({ meta, rows, onCopied, onRowCopied }) {
                 >
                   <div className="data-table__cell data-table__cell--index">
                     {isCopied ? (
-                      <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
-                        <path
-                          d="M3 8.5l3.5 3.5L13 4"
-                          stroke="currentColor"
-                          strokeWidth="1.6"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
-                      </svg>
+                      <>
+                        <svg className="data-table__check" width="13" height="13" viewBox="0 0 16 16" fill="none">
+                          <path
+                            d="M3 8.5l3.5 3.5L13 4"
+                            stroke="currentColor"
+                            strokeWidth="1.6"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                          />
+                        </svg>
+                        <button
+                          className="data-table__unmark"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onRowCopied?.(index, false);
+                          }}
+                          title="Desmarcar fila"
+                        >
+                          <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                            <path
+                              d="M4 4l8 8M12 4l-8 8"
+                              stroke="currentColor"
+                              strokeWidth="1.6"
+                              strokeLinecap="round"
+                            />
+                          </svg>
+                        </button>
+                      </>
                     ) : (
                       <span>{index + 1}</span>
                     )}
                   </div>
                   {row
                     ? columns.map((column) => (
-                        <div className="data-table__cell" key={column} title={row.data[column]}>
-                          {row.data[column]}
-                        </div>
+                        <DataCell key={column} value={row.data[column]} />
                       ))
                     : (
                         <div className="data-table__cell data-table__cell--loading">Cargando…</div>
