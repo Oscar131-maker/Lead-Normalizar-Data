@@ -4,6 +4,8 @@ App full stack para subir un exportable (`.xlsx` o `.csv`), visualizarlo como ta
 cualquier fila como bloques `Columna: Valor` listos para pegar en otra herramienta, sin perder
 el contexto de cada columna.
 
+![Vista principal de la app](docs/screenshot.png)
+
 ## Stack
 
 - **Frontend:** React + Vite (JavaScript puro, sin dependencias extra de UI)
